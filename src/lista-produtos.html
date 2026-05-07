@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Produtos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<div class="max-w-7xl mx-auto p-6">
+
+  <h1 class="text-2xl font-bold mb-6">
+    Produtos
+  </h1>
+
+  <div id="produtos"
+       class="grid grid-cols-2 md:grid-cols-4 gap-6">
+  </div>
+
+</div>
+
+<script>
+
+const produtosFake = [
+
+  {
+    id: 1,
+    nome: "Tapete Higiênico Petz 30un",
+    descricao: "Tapete superabsorvente para cães.",
+    preco: 46.99,
+    categoria: 1,
+    imagem: "https://images.petz.com.br/fotos/1721843703566.jpg"
+  },
+
+  {
+    id: 2,
+    nome: "Antipulgas Simparic 20mg",
+    descricao: "Proteção contra pulgas e carrapatos.",
+    preco: 72.14,
+    categoria: 1,
+    imagem: "https://images.petz.com.br/fotos/1502308227115.jpg"
+  },
+
+  {
+    id: 3,
+    nome: "Ração Golden Special Cães",
+    descricao: "Ração premium para cães adultos.",
+    preco: 159.90,
+    categoria: 1,
+    imagem: "https://images.petz.com.br/fotos/10002310000032_1770146642399.jpg"
+  },
+
+  {
+    id: 6,
+    nome: "Areia Higiênica Pipicat",
+    descricao: "Controle de odor e absorção.",
+    preco: 29.90,
+    categoria: 2,
+    imagem: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQHEIDaru5LpDh09gLkRmbuz6u66TVCDWfi6bAxVVt08f4yyxbu5Wvwv9NrmYYTrFHY9cSiwUIWhnki6Qnix16XdhFWD_pulmN3Qc1O4Rx6PlOmLRX4ZO8u1A"
+  },
+
+  {
+    id: 7,
+    nome: "Ração Whiskas Gatos",
+    descricao: "Alimento completo para gatos.",
+    preco: 105.90,
+    categoria: 2,
+    imagem: "https://m.media-amazon.com/images/I/61lH4lShNtL._AC_SX679_.jpg"
+  },
+
+  {
+    id: 11,
+    nome: "Aquário 40 Litros",
+    descricao: "Aquário completo para peixes.",
+    preco: 249.90,
+    categoria: 3,
+    imagem: "https://www.tradeinn.com/f/14030/140304013/ferplast-capri-50-40l-aquarium.webp"
+  }
+
+];
+
+const params = new URLSearchParams(window.location.search);
+
+const categoriaId = parseInt(params.get("categoria"));
+
+const container = document.getElementById("produtos");
+
+const filtrados = produtosFake.filter(
+  p => p.categoria === categoriaId
+);
+
+if (filtrados.length === 0) {
+
+  container.innerHTML = `
+
+    <p class="text-gray-500">
+      Nenhum produto encontrado.
+    </p>
+
+  `;
+}
+
+filtrados.forEach(p => {
+
+  container.innerHTML += `
+
+    <div class="bg-white rounded-xl p-4 shadow hover:shadow-lg transition">
+
+      <img src="${p.imagem}"
+           class="h-40 mx-auto object-contain">
+
+      <h2 class="font-semibold mt-3 text-sm">
+        ${p.nome}
+      </h2>
+
+      <p class="text-gray-400 line-through text-xs">
+        R$ ${(p.preco + 20).toFixed(2)}
+      </p>
+
+      <p class="text-lg font-bold text-gray-800">
+        R$ ${p.preco.toFixed(2)}
+      </p>
+
+      <button class="mt-2 w-full bg-blue-600 text-white py-2 rounded-lg">
+        Ver produto
+      </button>
+
+    </div>
+
+  `;
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produtos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-blue-600 text-white shadow-lg">
+
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+    <h1 class="text-3xl font-bold">
+      🐾 Produtos
+    </h1>
+
+    <a href="index.html"
+       class="hover:text-yellow-300">
+      ← Voltar
+    </a>
+
+  </div>
+
+</header>
+
+<!-- CATEGORIAS -->
+<section class="max-w-7xl mx-auto px-6 py-16">
+
+  <div id="cardsCategorias"
+       class="grid md:grid-cols-3 gap-8">
+  </div>
+
+</section>
+
+<!-- PRODUTOS -->
+<section class="max-w-7xl mx-auto px-6 pb-16">
+
+  <div id="produtos"
+       class="grid grid-cols-2 md:grid-cols-4 gap-6">
+  </div>
+
+</section>
+
+<script>
+
+const API_URL = "http://localhost:8085/categorias";
+
+function imagemPorCategoria(nome) {
+
+  const n = nome.toLowerCase();
+
+  if (n.includes("cachorro"))
+    return "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQloFBXdJpz-BwRdlA2tRGZabgoHaMMy3DAyRilDT0FRgQ7YymDiws_mQl0bv4LBMWjSnmMZErUS_Efaqug6UobclXP3pvUgkiliBV7PH9v&s=10";
+
+  if (n.includes("gato"))
+    return "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjtODEIH2ra5aZoYheTD6F77gzp-LzgiThw5xAIplmxu3tfImDDVegOMbelJ5V-vJZDtWoQoSK2ug-PSKsZXvgir-vBSty5TUV6fVpqAm6zg&s=10";
+
+  if (n.includes("peixe"))
+    return "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrQvXjVW_JATGHkXxx_GlADLK5GHSI24MkOp18mpQB1YoEw2Deos92Ob_dF8OsfnrgoNnHd0JwOjxnXm14gCc8sELv1vMx6mseM9whf-SK&s=10";
+
+  return "https://revistapesquisa.fapesp.br/wp-content/uploads/2025/08/rpf-passaros-Chlorophonia-cyanea-2025-07_1140.jpg";
+}
+
+async function listarCategorias() {
+
+  try {
+
+    const res = await fetch(API_URL);
+    const categorias = await res.json();
+
+    atualizarCards(categorias);
+
+  } catch (erro) {
+
+    console.error("Erro ao carregar categorias:", erro);
+
+  }
+}
+
+function atualizarCards(categorias) {
+
+  const cards = document.getElementById("cardsCategorias");
+
+  cards.innerHTML = "";
+
+  categorias.forEach(c => {
+
+    const img = imagemPorCategoria(c.nome);
+
+    cards.innerHTML += `
+
+      <div class="bg-white rounded-3xl shadow-lg overflow-hidden hover:scale-105 transition duration-300">
+
+        <img src="${img}"
+             class="w-full h-52 object-cover">
+
+        <div class="p-5 text-center">
+
+          <h3 class="text-2xl font-bold mb-2">
+            ${c.nome}
+          </h3>
+
+          <p class="text-gray-600 mb-4">
+            ${c.descricao}
+          </p>
+
+          <a href="#produtos"
+             onclick="mostrarProdutos(${c.id})"
+             class="inline-block bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl transition">
+            Ver Produtos
+          </a>
+
+        </div>
+
+      </div>
+
+    `;
+  });
+}
+
+listarCategorias();
+
+const produtosFake = [
+
+  // 🐶 CACHORRO
+  {
+    id: 1,
+    nome: "Tapete Higiênico Petz 30un",
+    descricao: "Tapete superabsorvente para cães com alta retenção de líquidos.",
+    preco: 46.99,
+    categoria: 1,
+    imagem: "https://images.petz.com.br/fotos/1721843703566.jpg",
+    beneficios: ["Alta absorção", "Controle de odor", "Super resistente"],
+    descricaoCompleta: "Tapete higiênico superabsorvente de 30 unidades, ideal para cães de todos os portes. Mantém o ambiente limpo e seco, evitando odores desagradáveis."
+  },
+  {
+    id: 2,
+    nome: "Antipulgas Simparic 20mg",
+    descricao: "Proteção contra pulgas e carrapatos por até 35 dias.",
+    preco: 72.14,
+    categoria: 1,
+    imagem: "https://images.petz.com.br/fotos/1502308227115.jpg",
+    beneficios: ["Protege contra pulgas e carrapatos", "Efeito duradouro", "Fácil de aplicar"],
+    descricaoCompleta: "Simparic é uma medicação oral eficaz para cães, oferecendo proteção de longa duração contra pulgas e carrapatos. Ideal para manter seu pet saudável."
+  },
+  {
+    id: 3,
+    nome: "Ração Golden Special Cães",
+    descricao: "Ração premium especial para cães adultos.",
+    preco: 159.90,
+    categoria: 1,
+    imagem: "https://images.petz.com.br/fotos/10002310000032_1770146642399.jpg",
+    beneficios: ["Rica em proteínas", "Fortalece o sistema imunológico", "Sabor irresistível"],
+    descricaoCompleta: "Ração Golden Special premium para cães adultos, balanceada nutricionalmente para manter energia, saúde e pelagem brilhante."
+  },
+  {
+    id: 4,
+    nome: "Tapete Higiênico Ultra Secão",
+    descricao: "Alta absorção e controle de odores.",
+    preco: 99.99,
+    categoria: 1,
+    imagem: "https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSeCmZykSXBvufdG2UO2Yl0fEGA8rYtfok49_dNwaCCXVmtxAUMm2qvqKlisef3-bpbFBqqjsfUGU_A8dV3VMr51Jt0J-6W1QSBb9MTchdxKlYV-OIrUn4beQ",
+    beneficios: ["Super absorvente", "Controle de odor", "Fácil de descartar"],
+    descricaoCompleta: "Tapete Ultra Secão para cães, perfeito para treinar e manter a casa limpa. Absorve rapidamente e mantém o local seco por horas."
+  },
+  {
+    id: 5,
+    nome: "Ração Úmida GranPlus",
+    descricao: "Sachê gourmet para cães adultos.",
+    preco: 3.39,
+    categoria: 1,
+    imagem: "https://images.petz.com.br/fotos/1673983416718.jpg",
+    beneficios: ["Sabor gourmet", "Alimento completo", "Fácil digestão"],
+    descricaoCompleta: "Sachê úmido GranPlus para cães adultos, com receita gourmet, balanceada e saborosa, garantindo prazer na hora da refeição."
+  },
+
+  // 🐱 GATO
+  {
+    id: 6,
+    nome: "Areia Higiênica Pipicat",
+    descricao: "Controle de odor e alta absorção.",
+    preco: 29.90,
+    categoria: 2,
+    imagem: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQHEIDaru5LpDh09gLkRmbuz6u66TVCDWfi6bAxVVt08f4yyxbu5Wvwv9NrmYYTrFHY9cSiwUIWhnki6Qnix16XdhFWD_pulmN3Qc1O4Rx6PlOmLRX4ZO8u1A",
+    beneficios: ["Absorção rápida", "Reduz odor", "Uso econômico"],
+    descricaoCompleta: "Areia higiênica Pipicat de alta qualidade, indicada para manter a caixa de areia limpa e sem odores. Ideal para gatos de todos os portes."
+  },
+  {
+    id: 7,
+    nome: "Ração Whiskas Gatos",
+    descricao: "Alimento completo e balanceado.",
+    preco: 105.90,
+    categoria: 2,
+    imagem: "https://m.media-amazon.com/images/I/61lH4lShNtL._AC_SX679_.jpg",
+    beneficios: ["Nutrição balanceada", "Fortalece imunidade", "Sabor irresistível"],
+    descricaoCompleta: "Ração Whiskas para gatos adultos, completa e balanceada, promovendo saúde, energia e uma pelagem bonita e saudável."
+  },
+  {
+    id: 8,
+    nome: "Arranhador para Gatos",
+    descricao: "Perfeito para manter as unhas saudáveis.",
+    preco: 129.90,
+    categoria: 2,
+    imagem: "https://agrobees.cdn.magazord.com.br/img/2024/03/produto/613/arranhador-p-gatos-poste-de-sisal-vertical-parede-binquedo-guepardo-agrobees.png?ims=fit-in/800x",
+    beneficios: ["Mantém unhas afiadas", "Evita móveis arranhados", "Material resistente"],
+    descricaoCompleta: "Arranhador vertical para gatos, feito em sisal natural. Ajuda na higiene das unhas e no estímulo da atividade física do seu gato."
+  },
+  {
+    id: 9,
+    nome: "Brinquedo Ratinho",
+    descricao: "Diversão garantida para gatos.",
+    preco: 19.90,
+    categoria: 2,
+    imagem: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQQR_gZTPmmCS_2eUXrImj3MkyaicRQuNA3OzSG9K_DmJOi6JP059nYFitYHNepdYiBOaFfrPhrXVgD72AaEuaZzPmr6RIY_Gn1x0sx32SjxOsWrx8MRmPRsA",
+    beneficios: ["Estimula brincadeiras", "Seguro e leve", "Diversão garantida"],
+    descricaoCompleta: "Brinquedo de ratinho para gatos, feito em material seguro e divertido, estimulando caça e movimento."
+  },
+  {
+    id: 10,
+    nome: "Fonte de Água Pet",
+    descricao: "Água corrente para estimular o consumo.",
+    preco: 120.00,
+    categoria: 2,
+    imagem: "https://m.media-amazon.com/images/I/61EJXP1YreL._AC_SX679_.jpg",
+    beneficios: ["Água fresca sempre", "Estimula hidratação", "Fácil limpeza"],
+    descricaoCompleta: "Fonte de água para gatos, mantendo a água sempre corrente e fresca, incentivando maior consumo de líquidos e prevenindo desidratação."
+  }
+
+];
+
+localStorage.setItem("produtosFake", JSON.stringify(produtosFake));
+
+function mostrarProdutos(categoriaId) {
+
+  const container = document.getElementById("produtos");
+
+  container.innerHTML = "";
+
+  const filtrados = produtosFake.filter(
+    p => p.categoria === categoriaId
+  );
+
+  if (filtrados.length === 0) {
+
+    container.innerHTML = `
+      <p class="text-gray-500">
+        Nenhum produto encontrado.
+      </p>
+    `;
+
+    return;
+  }
+
+  filtrados.forEach(p => {
+
+    container.innerHTML += `
+
+      <div class="bg-white rounded-xl p-4 shadow hover:shadow-lg cursor-pointer transition"
+           onclick="verProduto(${p.id})">
+
+        <img src="${p.imagem}"
+             class="h-40 mx-auto object-contain">
+
+        <h2 class="font-semibold mt-2 text-sm">
+          ${p.nome}
+        </h2>
+
+        <p class="text-gray-400 line-through text-xs">
+          R$ ${(p.preco + 20).toFixed(2)}
+        </p>
+
+        <p class="text-lg font-bold text-gray-800">
+          R$ ${p.preco.toFixed(2)}
+        </p>
+
+        <button class="mt-2 w-full bg-blue-600 text-white py-2 rounded-lg">
+          Ver produto
+        </button>
+
+      </div>
+
+    `;
+  });
+}
+
+function verProduto(id) {
+  window.location.href = "produto-detalhe.html?id=" + id;
+}
+
+</script>
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-white mt-10">
+
+  <div class="max-w-7xl mx-auto px-6 py-10 grid md:grid-cols-4 gap-8">
+
+    <div>
+      <h3 class="text-2xl font-bold">
+        🐾 Mundo Pet Feliz
+      </h3>
+
+      <p class="text-gray-400">
+        Os melhores produtos para seu pet com carinho e segurança.
+      </p>
+    </div>
+
+    <div>
+
+      <h4 class="font-semibold mb-2">
+        Links
+      </h4>
+
+      <ul class="space-y-2 text-gray-400">
+        <li><a href="index.html">Início</a></li>
+        <li><a href="produtos.html">Produtos</a></li>
+        <li><a href="carrinho.html">Carrinho</a></li>
+      </ul>
+
+    </div>
+
+    <div>
+
+      <h4 class="font-semibold mb-2">
+        Contato
+      </h4>
+
+      <p class="text-gray-400">
+        contato@mundopetfeliz.com
+      </p>
+
+      <p class="text-gray-400">
+        (11) 99999-9999
+      </p>
+
+    </div>
+
+    <div>
+
+      <h4 class="font-semibold mb-2">
+        Redes Sociais
+      </h4>
+
+      <p class="text-gray-400">Instagram</p>
+      <p class="text-gray-400">Facebook</p>
+
+    </div>
+
+  </div>
+
+  <div class="border-t border-gray-700 text-center py-4 text-gray-500 text-sm">
+    © 2026 Mundo Pet Feliz - Todos os direitos reservados
+  </div>
+
+</footer>
+
+</body>
+</html>

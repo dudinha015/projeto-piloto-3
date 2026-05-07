@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Categorias - PetLux</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+  <!-- HEADER -->
+  <header class="bg-blue-600 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+
+      <div>
+        <h1 class="text-3xl font-bold">🐾 PetLux</h1>
+        <p class="text-sm text-blue-100">
+          Cadastro de Categorias
+        </p>
+      </div>
+
+      <nav class="flex gap-4">
+        <a href="index.html"
+           class="bg-white text-blue-600 px-4 py-2 rounded-xl font-semibold hover:bg-gray-100 transition">
+          ← Voltar ao Site
+        </a>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- CONTEÚDO -->
+  <main class="max-w-5xl mx-auto px-6 py-12">
+
+    <div class="bg-white rounded-2xl shadow-lg p-8">
+
+      <h2 class="text-3xl font-bold text-gray-800 mb-8">
+        📦 Cadastrar / Editar Categoria
+      </h2>
+
+      <input type="hidden" id="categoriaId">
+
+      <!-- NOME -->
+      <div class="mb-5">
+        <label class="block font-semibold text-gray-700 mb-2">
+          Nome da Categoria
+        </label>
+
+        <input
+          type="text"
+          id="nome"
+          placeholder="Digite o nome da categoria"
+          class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+      </div>
+
+      <!-- DESCRIÇÃO -->
+      <div class="mb-6">
+        <label class="block font-semibold text-gray-700 mb-2">
+          Descrição
+        </label>
+
+        <textarea
+          id="descricao"
+          rows="4"
+          placeholder="Digite a descrição da categoria"
+          class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        ></textarea>
+      </div>
+
+      <!-- BOTÕES -->
+      <div class="flex flex-wrap gap-4">
+
+        <button
+          onclick="salvarCategoria()"
+          class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold transition"
+        >
+          💾 Salvar
+        </button>
+
+        <button
+          onclick="limparFormulario()"
+          class="bg-gray-300 hover:bg-gray-400 px-6 py-3 rounded-xl font-semibold transition"
+        >
+          Limpar
+        </button>
+
+        <button
+          onclick="cadastrarCategoriasPadrao()"
+          class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-semibold transition"
+        >
+          🐾 Categorias Padrão
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- LISTA -->
+    <section class="bg-white rounded-2xl shadow-lg p-8 mt-10">
+
+      <div class="flex justify-between items-center mb-6">
+
+        <h2 class="text-2xl font-bold">
+          🛍️ Categorias Cadastradas
+        </h2>
+
+        <button
+          onclick="listarCategorias()"
+          class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-xl"
+        >
+          Atualizar
+        </button>
+
+      </div>
+
+      <div id="listaCategorias"></div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-gray-900 text-white mt-10">
+    <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+
+      <h3 class="text-xl font-bold mb-2">
+        🐾 PetLux
+      </h3>
+
+      <p class="text-gray-400 text-sm">
+        Sistema de gerenciamento de categorias do PetShop.
+      </p>
+
+    </div>
+  </footer>
+
+  <script>
+
+    const API_URL = "http://localhost:8085/categorias";
+
+    const categoriaId = document.getElementById("categoriaId");
+    const nomeInput = document.getElementById("nome");
+    const descricaoInput = document.getElementById("descricao");
+
+    async function listarCategorias() {
+
+      const res = await fetch(API_URL);
+      const categorias = await res.json();
+
+      const lista = document.getElementById("listaCategorias");
+
+      lista.innerHTML = "";
+
+      categorias.forEach(c => {
+
+        const nomeSeguro = c.nome.replace(/'/g, "\\'");
+        const descSeguro = (c.descricao || "").replace(/'/g, "\\'");
+
+        lista.innerHTML += `
+
+          <div class="border rounded-2xl p-5 mb-4 shadow-sm">
+
+            <h3 class="text-xl font-bold">
+              ${c.nome}
+            </h3>
+
+            <p class="text-gray-600">
+              ${c.descricao}
+            </p>
+
+            <div class="flex gap-2 mt-3">
+
+              <button
+                onclick="editarCategoria(${c.id}, '${nomeSeguro}', '${descSeguro}')"
+                class="bg-yellow-400 px-4 py-2 rounded-xl">
+                ✏️ Editar
+              </button>
+
+              <button
+                onclick="excluirCategoria(${c.id})"
+                class="bg-red-500 text-white px-4 py-2 rounded-xl">
+                🗑️ Excluir
+              </button>
+
+            </div>
+
+          </div>
+
+        `;
+      });
+    }
+
+    async function salvarCategoria() {
+
+      const id = categoriaId.value;
+
+      const dados = {
+        nome: nomeInput.value,
+        descricao: descricaoInput.value
+      };
+
+      if (id) {
+
+        await fetch(`${API_URL}/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(dados)
+        });
+
+      } else {
+
+        await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(dados)
+        });
+
+      }
+
+      limparFormulario();
+      listarCategorias();
+    }
+
+    function editarCategoria(id, nome, descricao) {
+
+      categoriaId.value = id;
+      nomeInput.value = nome;
+      descricaoInput.value = descricao;
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function excluirCategoria(id) {
+
+      if (!confirm("Deseja excluir esta categoria?")) return;
+
+      await fetch(`${API_URL}/${id}`, {
+        method: "DELETE"
+      });
+
+      listarCategorias();
+    }
+
+    function limparFormulario() {
+
+      categoriaId.value = "";
+      nomeInput.value = "";
+      descricaoInput.value = "";
+    }
+
+    async function cadastrarCategoriasPadrao() {
+
+      const categorias = [
+
+        { nome: "Cachorro", descricao: "Produtos para cães" },
+        { nome: "Gato", descricao: "Produtos para gatos" },
+        { nome: "Peixe", descricao: "Produtos para peixes" },
+        { nome: "Pássaros", descricao: "Produtos para aves" },
+        { nome: "Roedores", descricao: "Produtos para pequenos roedores" }
+
+      ];
+
+      for (const c of categorias) {
+
+        await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(c)
+        });
+
+      }
+
+      listarCategorias();
+    }
+
+    listarCategorias();
+
+  </script>
+
+</body>
+</html>

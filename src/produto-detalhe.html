@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mundo Pet Feliz - Detalhes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+  <header class="bg-blue-600 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <img src="logo.png" alt="Mundo Pet Feliz" class="w-12 h-12 rounded-full border-2 border-white object-cover">
+        <div>
+          <h1 class="text-2xl font-bold leading-none">Mundo Pet Feliz</h1>
+          <p class="text-xs text-blue-100">Tudo para o seu melhor amigo</p>
+        </div>
+      </div>
+      <nav>
+        <ul class="flex gap-5 text-sm font-medium">
+          <li><a href="index.html" class="hover:underline">Início</a></li>
+          <li><a href="carrinho.html" class="hover:underline">🛒 Carrinho</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="w-full max-w-[1400px] mx-auto p-6 grid md:grid-cols-2 gap-10">
+    <div class="bg-white p-6 rounded-xl shadow">
+      <div class="grid grid-cols-[100px_1fr] gap-6">
+        <div class="flex flex-col gap-3">
+          <img id="thumb1" class="w-20 h-20 object-contain border rounded cursor-pointer hover:border-blue-500 transition">
+          <img id="thumb2" class="w-20 h-20 object-contain border rounded cursor-pointer hover:border-blue-500 transition">
+        </div>
+        <div class="flex justify-center items-center bg-gray-50 rounded-lg">
+          <img id="img" style="max-height: 500px; width: auto; object-fit: contain;" class="rounded-lg">
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-xl shadow">
+      <h1 id="nome" class="text-3xl font-bold text-gray-900"></h1>
+      <div class="text-yellow-400 mt-2">
+        ★★★★☆ <span class="text-gray-600 text-sm">(4.5)</span>
+      </div>
+      <p id="descricao" class="text-gray-600 mt-3"></p>
+
+      <div class="mt-6">
+        <p class="text-gray-400 line-through text-sm">R$ <span id="precoAntigo"></span></p>
+        <p id="preco" class="text-4xl font-bold text-blue-600"></p>
+        <span class="bg-yellow-200 text-yellow-800 px-2 py-1 rounded text-xs font-bold italic">12% OFF</span>
+      </div>
+
+      <div class="flex items-center gap-3 mt-8">
+        <span class="font-bold">Qtd:</span>
+        <button onclick="diminuir()" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 font-bold">-</button>
+        <input id="qtd" value="1" readonly class="w-12 text-center font-bold bg-transparent">
+        <button onclick="aumentar()" class="px-3 py-1 bg-gray-200 rounded-lg hover:bg-gray-300 font-bold">+</button>
+      </div>
+
+      <button onclick="adicionarCarrinho()" class="mt-6 bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-4 rounded-xl w-full font-bold text-lg hover:scale-[1.02] active:scale-95 transition shadow-lg">
+        🛒 Adicionar à sacola
+      </button>
+
+      <div class="mt-8 border-t pt-6">
+        <h3 class="font-bold text-gray-800 mb-3">Benefícios:</h3>
+        <ul id="beneficios" class="text-sm text-gray-700 space-y-2"></ul>
+      </div>
+
+      <div class="mt-8 border-t pt-6">
+        <h3 class="font-bold text-lg text-gray-800">Sobre o produto</h3>
+        <p id="descricao2" class="text-gray-600 mt-2 leading-relaxed"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-gray-900 text-white mt-10 py-10">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-8">
+      <div>
+        <h3 class="text-xl font-bold mb-2">Mundo Pet Feliz</h3>
+        <p class="text-gray-400 text-sm">Os melhores produtos com carinho para o seu pet.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-2">Links</h4>
+        <ul class="text-gray-400 text-sm space-y-1">
+          <li><a href="index.html" class="hover:text-white">Início</a></li>
+          <li><a href="carrinho.html" class="hover:text-white">Carrinho</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-2">Contato</h4>
+        <p class="text-gray-400 text-sm">(11) 99999-9999</p>
+      </div>
+      <div>
+        <h4 class="font-semibold mb-2">Redes</h4>
+        <p class="text-gray-400 text-sm">@mundopetfeliz</p>
+      </div>
+    </div>
+    <div class="border-t border-gray-800 text-center py-4 mt-8 text-gray-500 text-xs">
+      © 2026 Mundo Pet Feliz - Todos os direitos reservados
+    </div>
+  </footer>
+
+  <script>
+    // Recuperar dados
+    const produtosFake = JSON.parse(localStorage.getItem("produtosFake") || "[]");
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    const produto = produtosFake.find(p => p.id == id);
+
+    if (!produto) {
+      document.querySelector("main").innerHTML = "<div class='text-center py-20 w-full col-span-2'><h1 class='text-2xl font-bold text-red-500'>Produto não encontrado no estoque!</h1><a href='index.html' class='text-blue-600 underline'>Voltar para a loja</a></div>";
+    } else {
+      // Preencher dados na tela
+      document.getElementById("img").src = produto.imagem;
+      document.getElementById("nome").innerText = produto.nome;
+      document.getElementById("descricao").innerText = produto.descricao;
+      document.getElementById("preco").innerText = "R$ " + produto.preco.toFixed(2);
+      document.getElementById("precoAntigo").innerText = (produto.preco + 20).toFixed(2);
+
+      // Miniaturas
+      document.getElementById("thumb1").src = produto.imagem;
+      document.getElementById("thumb2").src = produto.imagem;
+      document.getElementById("thumb1").onclick = () => { document.getElementById("img").src = produto.imagem; };
+      document.getElementById("thumb2").onclick = () => { document.getElementById("img").src = produto.imagem; };
+
+      // Benefícios
+      const listaBeneficios = document.getElementById("beneficios");
+      const itens = produto.beneficios || ["Alta absorção", "Controle de odor", "Qualidade Premium"];
+      itens.forEach(b => {
+        const li = document.createElement("li");
+        li.innerHTML = ` <span class="text-green-500">✔</span> ${b}`;
+        listaBeneficios.appendChild(li);
+      });
+
+      // Descrição completa
+      document.getElementById("descricao2").innerHTML = produto.descricaoCompleta || `
+        Este é um produto selecionado de alta qualidade, ideal para o bem-estar do seu pet.<br>
+        • Confortável e seguro.<br>• Recomendado por especialistas.<br>• Melhor custo-benefício.
+      `;
+    }
+
+    // Funções de Quantidade
+    function aumentar() { 
+      let q = document.getElementById("qtd"); 
+      q.value = parseInt(q.value) + 1; 
+    }
+    
+    function diminuir() { 
+      let q = document.getElementById("qtd"); 
+      if (parseInt(q.value) > 1) q.value = parseInt(q.value) - 1; 
+    }
+
+    // Função de Carrinho Corrigida
+    function adicionarCarrinho() {
+      if (!produto) return;
+
+      let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+      const qtd = parseInt(document.getElementById("qtd").value);
+
+      // Adiciona o produto repetidas vezes conforme a quantidade escolhida
+      for (let i = 0; i < qtd; i++) {
+        carrinho.push({
+            id: produto.id,
+            nome: produto.nome,
+            preco: produto.preco,
+            imagem: produto.imagem,
+            descricao: produto.descricao
+        });
+      }
+
+      localStorage.setItem("carrinho", JSON.stringify(carrinho));
+      alert(`${qtd} unidade(s) de "${produto.nome}" adicionadas ao carrinho!`);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Carrinho - Mundo Pet Feliz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<header class="bg-blue-600 text-white p-5 shadow-md">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        <h1 class="text-2xl font-bold">🛒 Carrinho</h1>
+        <a href="index.html" class="underline">Voltar para a loja</a>
+    </div>
+</header>
+
+<main class="max-w-4xl mx-auto p-6">
+
+    <!-- ITENS -->
+    <div id="itensCarrinho" class="space-y-4"></div>
+
+    <!-- TOTAL -->
+    <div class="mt-8 bg-white p-6 rounded-2xl shadow-lg flex justify-between items-center">
+
+        <h2 class="text-2xl font-bold text-gray-800">
+            Total:
+            <span id="total" class="text-blue-600">R$ 0,00</span>
+        </h2>
+
+        <button class="bg-green-500 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-600 transition">
+            Finalizar Compra
+        </button>
+
+    </div>
+
+</main>
+
+<script>
+
+const lista = document.getElementById("itensCarrinho");
+const totalSpan = document.getElementById("total");
+
+// pega carrinho (garantindo array)
+let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+
+function renderCarrinho() {
+
+    lista.innerHTML = "";
+
+    let total = 0;
+
+    if (carrinho.length === 0) {
+
+        lista.innerHTML = `
+            <p class="text-center text-gray-500 text-xl">
+                Seu carrinho está vazio 😢
+            </p>
+        `;
+
+        totalSpan.innerText = "R$ 0,00";
+        return;
+    }
+
+    carrinho.forEach((item, index) => {
+
+        total += item.preco;
+
+        lista.innerHTML += `
+            <div class="bg-white border rounded-2xl p-4 flex justify-between items-center shadow">
+
+                <div>
+                    <h2 class="text-xl font-bold">
+                        ${item.nome}
+                    </h2>
+
+                    <p class="text-gray-500">
+                        R$ ${item.preco.toFixed(2)}
+                    </p>
+                </div>
+
+                <button onclick="removerItem(${index})"
+                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl">
+                    Remover
+                </button>
+
+            </div>
+        `;
+    });
+
+    totalSpan.innerText = "R$ " + total.toFixed(2);
+}
+
+function removerItem(index) {
+
+    carrinho.splice(index, 1);
+
+    localStorage.setItem("carrinho", JSON.stringify(carrinho));
+
+    renderCarrinho();
+}
+
+renderCarrinho();
+
+</script>
+
+</body>
+</html>
